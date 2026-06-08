@@ -63,7 +63,7 @@ Upon initial backend launch, the system automatically seeds default test account
 | **`student1`** | `password` | Student | Personal submissions |
 | **`student2`** | `password` | Student | Personal submissions |
 | **`gns_admin`** | `password` | Domain Admin | Games & Sports (GnS) |
-| **`anc_admin`** | `password` | Domain Admin | Arts & Culture (AnC) |
+| **`anc_admin`** | `password` | Domain Admin | Academics & Career (AnC) |
 | **`snt_admin`** | `password` | Domain Admin | Science & Technology (SnT) |
 | **`mnc_admin`** | `password` | Domain Admin | Media & Culture (MnC) |
 | **`master_admin`** | `password` | Master Admin | Global override / Admin creation |

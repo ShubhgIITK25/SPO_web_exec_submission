@@ -36,6 +36,8 @@ interface MasterAdminDashboardProps {
 export default function MasterAdminDashboard({ token }: MasterAdminDashboardProps) {
   const [students, setStudents] = useState<StudentData[]>([]);
   const [users, setUsers] = useState<User[]>([]);
+  const [pdfLoadingUserId, setPdfLoadingUserId] = useState<number | null>(null);
+  const [pdfError, setPdfError] = useState("");
   const [selectedUserId, setSelectedUserId] = useState("");
   const [typedUsername, setTypedUsername] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -199,6 +201,45 @@ export default function MasterAdminDashboard({ token }: MasterAdminDashboardProp
     }
   };
 
+  const handleGeneratePDF = async (studentId: number, username: string) => {
+    setPdfLoadingUserId(studentId);
+    setPdfError("");
+
+    try {
+      const res = await fetch(`http://localhost:8080/api/achievements/report/pdf?student_id=${studentId}`, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!res.ok) {
+        let message = "Failed to generate PDF";
+        try {
+          const data = await res.json();
+          message = data.error || message;
+        } catch {
+          // ignore parse error and use generic message
+        }
+        throw new Error(message);
+      }
+
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `achievements_${username}_${new Date().toISOString().slice(0, 10)}.pdf`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err: any) {
+      setPdfError(err.message || "Failed to generate PDF");
+    } finally {
+      setPdfLoadingUserId(null);
+    }
+  };
+
 
 
   return (
@@ -267,9 +308,6 @@ export default function MasterAdminDashboard({ token }: MasterAdminDashboardProp
                         className="px-3 py-2 hover:bg-gray-100 cursor-pointer text-sm text-gray-800 flex justify-between"
                       >
                         <span className="font-semibold">{u.username}</span>
-                        <span className="text-xs text-gray-500 font-mono capitalize">
-                          {u.role}{u.domain ? ` (${u.domain})` : ""}
-                        </span>
                       </li>
                     ))}
                   {users.filter((u) =>
@@ -278,11 +316,6 @@ export default function MasterAdminDashboard({ token }: MasterAdminDashboardProp
                     <li className="px-3 py-2 text-xs text-gray-400 italic">No matching users found</li>
                   )}
                 </ul>
-              )}
-              {selectedUserId && (
-                <p className="text-[10px] text-green-600 mt-1 font-semibold">
-                  ✓ Selected User ID: {selectedUserId} (Ready to Promote)
-                </p>
               )}
             </div>
 
@@ -296,7 +329,7 @@ export default function MasterAdminDashboard({ token }: MasterAdminDashboardProp
                 className="w-full px-3 py-2 text-gray-900 bg-white border border-gray-300 rounded-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
               >
                 <option value="GnS">GnS (Games & Sports)</option>
-                <option value="AnC">AnC (Arts & Culture)</option>
+                <option value="AnC">AnC (Academics & Career)</option>
                 <option value="SnT">SnT (Science & Technology)</option>
                 <option value="MnC">MnC (Media & Culture)</option>
               </select>
@@ -439,6 +472,12 @@ export default function MasterAdminDashboard({ token }: MasterAdminDashboardProp
           Students Directory & Submission Logs
         </h3>
 
+        {pdfError && (
+          <div className="mb-4 p-3 bg-red-50 text-red-700 border border-red-200 rounded-sm text-sm">
+            {pdfError}
+          </div>
+        )}
+
         {students.length === 0 ? (
           <p className="text-sm text-gray-500 py-4 text-center">No students registered in the system.</p>
         ) : (
@@ -451,6 +490,14 @@ export default function MasterAdminDashboard({ token }: MasterAdminDashboardProp
                     <span className="text-xs text-gray-400 uppercase font-bold">User Account ({student.user.role}{student.user.domain ? ` - ${student.user.domain}` : ""})</span>
                     <h4 className="text-base font-bold text-gray-800">{student.user.username}</h4>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => handleGeneratePDF(student.user.id, student.user.username)}
+                    disabled={pdfLoadingUserId === student.user.id}
+                    className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-sm transition disabled:bg-indigo-400"
+                  >
+                    {pdfLoadingUserId === student.user.id ? "Generating..." : "Generate PDF"}
+                  </button>
 
                 </div>
 

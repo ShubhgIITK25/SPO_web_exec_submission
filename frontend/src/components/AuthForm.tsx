@@ -146,7 +146,8 @@ export default function AuthForm({ onLoginSuccess }: AuthFormProps) {
         <p className="font-semibold mb-1">Preseeded Test Accounts:</p>
         <ul className="space-y-0.5">
           <li>• Student 1: <code className="bg-gray-100 px-1 font-mono text-gray-800">student1</code> / <code className="bg-gray-100 px-1 font-mono text-gray-800">password</code></li>
-          <li>• GnS Admin: <code className="bg-gray-100 px-1 font-mono text-gray-800">gns_admin</code> / <code className="bg-gray-100 px-1 font-mono text-gray-800">password</code></li>
+          <li>• Student 1: <code className="bg-gray-100 px-1 font-mono text-gray-800">student2</code> / <code className="bg-gray-100 px-1 font-mono text-gray-800">password</code></li>
+          <li>• GnS Admin: <code className="bg-gray-100 px-1 font-mono text-gray-800">DOMAIN_admin</code> / <code className="bg-gray-100 px-1 font-mono text-gray-800">password</code></li>
           <li>• Master Admin: <code className="bg-gray-100 px-1 font-mono text-gray-800">master_admin</code> / <code className="bg-gray-100 px-1 font-mono text-gray-800">password</code></li>
         </ul>
       </div>

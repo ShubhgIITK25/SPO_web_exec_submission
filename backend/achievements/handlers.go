@@ -1,6 +1,7 @@
 package achievements
 
 import (
+	"bytes"
 	"encoding/json"
 	"net/http"
 	"strconv"
@@ -9,6 +10,8 @@ import (
 
 	"server/auth"
 	"server/connections"
+
+	"github.com/jung-kurt/gofpdf"
 )
 
 // Helper to write JSON error
@@ -260,7 +263,7 @@ func GetAllStudentsDataHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	type StudentData struct {
-		User         connections.User         `json:"user"`
+		User         connections.User          `json:"user"`
 		Achievements []connections.Achievement `json:"achievements"`
 	}
 
@@ -277,6 +280,123 @@ func GetAllStudentsDataHandler(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(responseData)
+}
+
+// GenerateAchievementsPDFHandler exports one student's achievements into a PDF report (Master Admin only)
+func GenerateAchievementsPDFHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		writeJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	sess, ok := auth.Authenticate(r)
+	if !ok {
+		writeJSONError(w, "Unauthenticated", http.StatusUnauthorized)
+		return
+	}
+
+	if sess.Role != "master_admin" {
+		writeJSONError(w, "Unauthorized: master admin access only", http.StatusForbidden)
+		return
+	}
+
+	studentIDStr := strings.TrimSpace(r.URL.Query().Get("student_id"))
+	if studentIDStr == "" {
+		writeJSONError(w, "Missing student_id query parameter", http.StatusBadRequest)
+		return
+	}
+
+	studentID64, err := strconv.ParseUint(studentIDStr, 10, 32)
+	if err != nil {
+		writeJSONError(w, "Invalid student_id", http.StatusBadRequest)
+		return
+	}
+	studentID := uint(studentID64)
+
+	var student connections.User
+	if err := connections.DB.First(&student, studentID).Error; err != nil {
+		writeJSONError(w, "Student user not found", http.StatusNotFound)
+		return
+	}
+
+	var rows []connections.Achievement
+	if err := connections.DB.Where("student_id = ?", studentID).Order("created_at desc").Find(&rows).Error; err != nil {
+		writeJSONError(w, "Database error fetching achievements", http.StatusInternalServerError)
+		return
+	}
+
+	pdf := gofpdf.New("L", "mm", "A4", "")
+	pdf.SetMargins(10, 12, 10)
+	pdf.SetAutoPageBreak(true, 12)
+	pdf.AddPage()
+
+	pdf.SetFont("Arial", "B", 14)
+	pdf.CellFormat(0, 8, "Achievements Report - "+student.Username, "", 1, "L", false, 0, "")
+	pdf.SetFont("Arial", "", 10)
+	pdf.CellFormat(0, 6, "Student ID: "+strconv.FormatUint(uint64(student.ID), 10)+" | Role: "+student.Role, "", 1, "L", false, 0, "")
+	pdf.CellFormat(0, 6, "Generated at: "+time.Now().Format("2006-01-02 15:04:05"), "", 1, "L", false, 0, "")
+	pdf.Ln(2)
+
+	columns := []struct {
+		Header string
+		Width  float64
+	}{
+		{Header: "ID", Width: 12},
+		{Header: "Title", Width: 90},
+		{Header: "Domain", Width: 18},
+		{Header: "Date", Width: 24},
+		{Header: "Status", Width: 24},
+		{Header: "Remarks", Width: 110},
+	}
+
+	pdf.SetFont("Arial", "B", 9)
+	pdf.SetFillColor(240, 240, 240)
+	for _, col := range columns {
+		pdf.CellFormat(col.Width, 8, col.Header, "1", 0, "C", true, 0, "")
+	}
+	pdf.Ln(-1)
+
+	pdf.SetFont("Arial", "", 8)
+	for _, row := range rows {
+		remarks := strings.TrimSpace(row.Remarks)
+		if remarks == "" {
+			remarks = "-"
+		}
+
+		pdf.CellFormat(columns[0].Width, 7, strconv.FormatUint(uint64(row.ID), 10), "1", 0, "C", false, 0, "")
+		pdf.CellFormat(columns[1].Width, 7, truncateForPDF(row.Title, 75), "1", 0, "L", false, 0, "")
+		pdf.CellFormat(columns[2].Width, 7, row.Domain, "1", 0, "C", false, 0, "")
+		pdf.CellFormat(columns[3].Width, 7, row.Date, "1", 0, "C", false, 0, "")
+		pdf.CellFormat(columns[4].Width, 7, row.Status, "1", 0, "C", false, 0, "")
+		pdf.CellFormat(columns[5].Width, 7, truncateForPDF(remarks, 95), "1", 1, "L", false, 0, "")
+	}
+
+	if len(rows) == 0 {
+		pdf.CellFormat(0, 8, "No achievements found.", "1", 1, "C", false, 0, "")
+	}
+
+	var buf bytes.Buffer
+	if err := pdf.Output(&buf); err != nil {
+		writeJSONError(w, "Failed to generate PDF", http.StatusInternalServerError)
+		return
+	}
+
+	fileName := "achievements_" + student.Username + "_" + time.Now().Format("20060102_150405") + ".pdf"
+	w.Header().Set("Content-Type", "application/pdf")
+	w.Header().Set("Content-Disposition", "attachment; filename=\""+fileName+"\"")
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(buf.Bytes())
+}
+
+func truncateForPDF(input string, limit int) string {
+	trimmed := strings.TrimSpace(input)
+	if len(trimmed) <= limit {
+		return trimmed
+	}
+	if limit <= 3 {
+		return trimmed[:limit]
+	}
+	return trimmed[:limit-3] + "..."
 }
 
 // CreateDomainAdminHandler allows Master Admin to promote an existing user to domain admin

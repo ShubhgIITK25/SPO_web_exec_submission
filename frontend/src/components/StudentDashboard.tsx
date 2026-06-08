@@ -145,7 +145,7 @@ export default function StudentDashboard({ token, username }: StudentDashboardPr
                   className="w-full px-3 py-2 text-gray-900 bg-white border border-gray-300 rounded-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
                 >
                   <option value="GnS">GnS (Games & Sports)</option>
-                  <option value="AnC">AnC (Arts & Culture)</option>
+                  <option value="AnC">AnC (Academics & Career)</option>
                   <option value="SnT">SnT (Science & Technology)</option>
                   <option value="MnC">MnC (Media & Culture)</option>
                 </select>
@@ -160,7 +160,7 @@ export default function StudentDashboard({ token, username }: StudentDashboardPr
                   required
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
-                  className="w-full px-3 py-2 text-gray-900 bg-white border border-gray-300 rounded-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="date-no-icon w-full px-3 py-2 text-gray-900 bg-white border border-gray-300 rounded-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
                 />
               </div>
             </div>
@@ -210,11 +210,7 @@ export default function StudentDashboard({ token, username }: StudentDashboardPr
           </h3>
           
           <div className="flex-1 bg-white border border-gray-300 rounded-md p-5 flex flex-col justify-between shadow-sm relative overflow-hidden">
-            {/* Stamp/Watermark */}
-            <div className="absolute right-4 top-4 border-2 border-green-500 text-green-500 text-[10px] font-bold tracking-widest px-2 py-0.5 rounded rotate-12 select-none uppercase">
-              SPO VERIFIED
-            </div>
-
+      
             <div>
               <div className="border-b pb-3 mb-4">
                 <p className="text-xs text-gray-400 font-bold uppercase tracking-wider">Student Profile</p>
@@ -244,9 +240,7 @@ export default function StudentDashboard({ token, username }: StudentDashboardPr
               </div>
             </div>
 
-            <div className="border-t pt-3 mt-4 text-[10px] text-gray-400 text-center uppercase tracking-wider">
-              Students' Placement Office · IIT Kanpur
-            </div>
+       
           </div>
         </div>
 

@@ -30,7 +30,6 @@ interface DomainAdminDashboardProps {
 
 export default function DomainAdminDashboard({ token, domain, username }: DomainAdminDashboardProps) {
   const [requests, setRequests] = useState<Achievement[]>([]);
-  const [filter, setFilter] = useState<"all" | "pending" | "approved" | "rejected">("all");
   const [activeRequest, setActiveRequest] = useState<Achievement | null>(null);
   const [remarks, setRemarks] = useState("");
   const [status, setStatus] = useState<"approved" | "rejected">("approved");
@@ -93,11 +92,6 @@ export default function DomainAdminDashboard({ token, domain, username }: Domain
     }
   };
 
-  const filteredRequests = requests.filter((r) => {
-    if (filter === "all") return true;
-    return r.status === filter;
-  });
-
   return (
     <div className="space-y-6">
       {/* Tab Switcher */}
@@ -134,23 +128,6 @@ export default function DomainAdminDashboard({ token, domain, username }: Domain
                 You are managing requests for domain: <span className="font-bold text-blue-600 font-mono">{domain}</span>
               </p>
             </div>
-            
-            {/* Filters */}
-            <div className="flex gap-1.5 bg-gray-100 p-1 rounded-sm text-sm">
-              {(["all", "pending", "approved", "rejected"] as const).map((opt) => (
-                <button
-                  key={opt}
-                  onClick={() => setFilter(opt)}
-                  className={`px-3 py-1 rounded-sm font-medium capitalize transition-colors ${
-                    filter === opt
-                      ? "bg-white text-gray-800 shadow-sm"
-                      : "text-gray-500 hover:text-gray-800"
-                  }`}
-                >
-                  {opt}
-                </button>
-              ))}
-            </div>
           </div>
 
           {/* Main Content Grid */}
@@ -159,11 +136,11 @@ export default function DomainAdminDashboard({ token, domain, username }: Domain
             {/* Requests Table List */}
             <div className="lg:col-span-2 bg-white p-6 border border-gray-200 rounded-md shadow-sm">
               <h3 className="text-lg font-bold text-gray-800 mb-4 border-b pb-2">
-                Verification Requests ({filteredRequests.length})
+                Verification Requests ({requests.length})
               </h3>
 
-              {filteredRequests.length === 0 ? (
-                <p className="text-gray-500 text-sm py-8 text-center">No requests matching this filter.</p>
+              {requests.length === 0 ? (
+                <p className="text-gray-500 text-sm py-8 text-center">No requests available.</p>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-sm text-gray-700">
@@ -178,7 +155,7 @@ export default function DomainAdminDashboard({ token, domain, username }: Domain
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100">
-                      {filteredRequests.map((req) => (
+                      {requests.map((req) => (
                         <tr key={req.id} className="hover:bg-gray-50/50">
                           <td className="py-3 px-3 font-medium text-gray-900">
                             {req.student?.username || `ID: ${req.student_id}`}

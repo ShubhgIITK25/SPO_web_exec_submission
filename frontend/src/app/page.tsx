@@ -92,24 +92,16 @@ export default function Home() {
         <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex flex-col">
             <span className="text-[10px] uppercase font-bold tracking-wider text-blue-400">SPO recruitment</span>
-            <h1 className="text-xl font-bold">Verified Student Portal</h1>
+            <h1 className="text-xl font-bold">Student's Achievements Portal</h1>
           </div>
 
           {user && (
-            <div className="flex items-center gap-4 text-sm">
-              <div className="text-right">
-                <span className="block font-bold text-gray-200">{user.username}</span>
-                <span className="block text-xs text-gray-400 capitalize">
-                  {user.role === "domain_admin" ? `Domain Admin (${user.domain})` : user.role}
-                </span>
-              </div>
               <button
                 onClick={handleLogout}
                 className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 hover:text-red-300 border border-slate-700 text-gray-300 text-xs font-semibold rounded-sm transition duration-150"
               >
                 Log Out
               </button>
-            </div>
           )}
         </div>
       </header>
@@ -135,10 +127,6 @@ export default function Home() {
         )}
       </main>
 
-      {/* Standard Footer */}
-      <footer className="bg-slate-900 border-t border-slate-800 text-slate-400 py-6 text-center text-xs">
-        <p>Students’ Placement Office, IIT Kanpur · Web Team Recruitment Task</p>
-      </footer>
     </div>
   );
 }

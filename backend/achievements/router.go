@@ -8,6 +8,7 @@ func RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/achievements/domain", GetDomainRequestsHandler)
 	mux.HandleFunc("PUT /api/achievements/verify", VerifyAchievementHandler)
 	mux.HandleFunc("GET /api/achievements/all-students", GetAllStudentsDataHandler)
+	mux.HandleFunc("GET /api/achievements/report/pdf", GenerateAchievementsPDFHandler)
 	mux.HandleFunc("POST /api/achievements/domain-admin", CreateDomainAdminHandler)
 	mux.HandleFunc("GET /api/achievements/verified-card", GetStudentVerifiedCardHandler)
 	mux.HandleFunc("GET /api/achievements/users", GetUsersHandler)
